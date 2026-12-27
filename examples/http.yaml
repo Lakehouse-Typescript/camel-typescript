@@ -1,0 +1,12 @@
+- route:
+    id: service
+    from:
+      uri: 'platform-http:/hello/{name}'
+      parameters:
+        httpMethodRestrict: GET
+      steps:
+        - setBody:
+            simple: 'Hello, ${header.name}!'
+        - setHeader:
+            name: Content-Type
+            constant: text/plain

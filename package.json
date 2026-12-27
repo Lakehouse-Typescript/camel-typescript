@@ -1,0 +1,71 @@
+{
+  "name": "camel-typescript",
+  "version": "0.1.0",
+  "description": "Route, transform and deliver messages with a typed integration DSL for Node.js.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "keywords": [
+    "apache-camel",
+    "integration",
+    "routing",
+    "enterprise-integration-patterns",
+    "typescript"
+  ],
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./yaml": {
+      "types": "./dist/yaml.d.ts",
+      "default": "./dist/yaml.js"
+    },
+    "./errors": {
+      "types": "./dist/error-catalog.d.ts",
+      "default": "./dist/error-catalog.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "camel-ts": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "examples",
+    "README.md",
+    "FEATURES.md",
+    "NOTICE",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.test.json --noEmit",
+    "test": "npm run build && npm run typecheck && node --test test/*.test.mjs",
+    "test:reference": "npm run build && node reference/compare.mjs",
+    "test:package": "npm run build && node scripts/package.mjs",
+    "test:coverage": "npm run build && node --experimental-test-coverage --test-coverage-include='dist/**/*.js' --test test/*.test.mjs",
+    "demo": "npm run build && node --experimental-strip-types examples/orders.ts",
+    "format": "prettier --write src test examples scripts reference/*.mjs package.json tsconfig*.json README.md FEATURES.md",
+    "format:check": "prettier --check src test examples scripts reference/*.mjs package.json tsconfig*.json README.md FEATURES.md",
+    "check": "npm run format:check && npm test && npm run test:package",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "yaml": ">=2.7"
+  },
+  "devDependencies": {
+    "@types/node": ">=22.15",
+    "prettier": ">=3",
+    "typescript": ">=5.9"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "printWidth": 110
+  }
+}

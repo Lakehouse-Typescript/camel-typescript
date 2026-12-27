@@ -1,0 +1,16 @@
+- route:
+    id: greet
+    from:
+      uri: direct:greet
+      steps:
+        - choice:
+            when:
+              - simple: "${header.language} == 'es'"
+                steps:
+                  - setBody:
+                      simple: 'Hola, ${body}!'
+            otherwise:
+              steps:
+                - setBody:
+                    simple: 'Hello, ${body}!'
+        - to: mock:greetings

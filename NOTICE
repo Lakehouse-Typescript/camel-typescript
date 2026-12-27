@@ -1,0 +1,5 @@
+Camel TypeScript
+
+This independent implementation follows the routing model of Apache Camel
+(https://camel.apache.org/), a project of the Apache Software Foundation.
+Apache Camel and Camel are trademarks of the Apache Software Foundation.
