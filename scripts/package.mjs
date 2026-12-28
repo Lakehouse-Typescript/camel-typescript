@@ -25,12 +25,15 @@ try {
     'NOTICE',
     'README.md',
     'FEATURES.md',
+    'GUIDE.md',
   ]) {
     assert.ok(files.includes(path), 'Missing ' + path);
   }
   assert.ok(
     files.every((path) =>
-      /^(?:dist\/|examples\/|package\.json$|README\.md$|FEATURES\.md$|LICENSE$|NOTICE$)/.test(path),
+      /^(?:dist\/|examples\/|package\.json$|README\.md$|FEATURES\.md$|GUIDE\.md$|LICENSE$|NOTICE$)/.test(
+        path,
+      ),
     ),
   );
   writeFileSync(join(cwd, 'package.json'), JSON.stringify({ type: 'module', private: true }));

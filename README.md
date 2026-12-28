@@ -2,9 +2,11 @@
 
 Route messages between files, HTTP services and in-process queues. This independent implementation of the [Apache Camel routing model](https://camel.apache.org/manual/architecture.html) supports typed routes in TypeScript and YAML routes through `camel-ts`.
 
+Node.js 22.15+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/camel-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/camel-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE) · [Notice](NOTICE)
+
 ## Quick start
 
-Use Node.js 22.15+ in this checkout. Run the [order example](examples/orders.ts) to split an order into two reservations and route a receipt for 5,500 cents.
+From the checkout, run the [order example](examples/orders.ts) to split an order into two reservations and route a receipt for 5,500 cents.
 
 ```sh
 npm ci
@@ -87,5 +89,3 @@ Redelivery reruns the step that raised the exception. The dead-letter route can 
 </details>
 
 [Messaging guide](GUIDE.md) · [YAML greeting](examples/greeting.yaml) · [HTTP route](examples/http.yaml) · [Development](GUIDE.md#development)
-
-[Features](FEATURES.md) · [Apache 2.0](LICENSE) · [NOTICE](NOTICE)
