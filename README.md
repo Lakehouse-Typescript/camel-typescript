@@ -1,19 +1,23 @@
-# Camel TypeScript — Message routing and integration for Node.js
+# Camel TypeScript
 
-Route messages between files, HTTP services and in-process queues. This independent implementation of the [Apache Camel routing model](https://camel.apache.org/manual/architecture.html) supports typed routes in TypeScript and YAML routes through `camel-ts`.
+Connect files, HTTP services and in-process queues with routes that run in Node.js. Write a typed route in TypeScript or run a YAML route with `camel-ts`. This independent implementation follows the [Apache Camel routing model](https://camel.apache.org/manual/architecture.html).
 
 Node.js 22.15+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/camel-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/camel-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE) · [Notice](NOTICE)
 
 ## Quick start
 
-From the checkout, run the [order example](examples/orders.ts) to split an order into two reservations and route a receipt for 5,500 cents.
+Follow [one order](examples/orders.ts) through checkout and inventory. Run the demo from the repository root.
 
 ```sh
 npm ci
 npm run demo
 ```
 
-To try a typed request and reply, save this as `hello.mts` in the built checkout and run `node --experimental-strip-types hello.mts`.
+The checkout route returns a receipt for order `A-17` totaling `5500` cents. The inventory route reserves two books and four pencils.
+
+### Send a typed request
+
+Save this as `hello.mts` in the repository root and run `node --experimental-strip-types hello.mts`.
 
 ```ts
 import { CamelContext, endpoint } from 'camel-typescript';
@@ -36,12 +40,16 @@ try {
 }
 ```
 
-The route replies with `Hello, Ada!`. TypeScript checks the input and infers the reply from `endpoint<Input, Reply>()`. For another project, install the archive produced by `npm pack`.
+The route turns `{ name: 'Ada' }` into `Hello, Ada!`. With `endpoint<Input, Reply>()`, TypeScript checks the request and knows the reply is a string.
+
+To use the library in another project, run `npm pack` here and install the resulting archive there.
 
 <details>
 <summary>Route orders with retries and duplicate detection</summary>
 
-Use `transform` to compute a new body, `process` to work with the exchange, and a choice to run the first matching branch. Route-level settings go immediately after `from`.
+Orders of 10,000 cents or more go to review. The `choice` step takes the first matching branch, so the order for 5,500 cents goes straight to `mock:accepted`.
+
+Put route-level settings immediately after `from`. Use `transform` to replace a message body and `process` to work with the whole exchange.
 
 ```ts
 import { CamelContext, deadLetterChannel, header } from 'camel-typescript';
@@ -88,4 +96,4 @@ Redelivery reruns the step that raised the exception. The dead-letter route can 
 
 </details>
 
-[Messaging guide](GUIDE.md) · [YAML greeting](examples/greeting.yaml) · [HTTP route](examples/http.yaml) · [Development](GUIDE.md#development)
+[Messaging guide](GUIDE.md) · [Schema Registry](GUIDE.md#upgrade-schema-registry-messages) · [YAML greeting](examples/greeting.yaml) · [HTTP route](examples/http.yaml) · [Development](GUIDE.md#development)

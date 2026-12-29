@@ -1,6 +1,6 @@
 # Camel messaging, queue and YAML guide
 
-[Quick start](README.md) · [Queues](#bound-a-work-queue) · [Beam windows](#route-event-time-updates-from-beam) · [YAML routes](#run-a-yaml-route) · [Development](#development)
+[Quick start](README.md) · [Queues](#bound-a-work-queue) · [Beam windows](#route-event-time-updates-from-beam) · [Schema Registry](#upgrade-schema-registry-messages) · [YAML routes](#run-a-yaml-route) · [Development](#development)
 
 ## Send a message
 
@@ -56,6 +56,50 @@ west/0 late 29
 
 For a live source, `lookahead: false` lets the first item start work immediately. Use `CamelSplitIndex` to track delivery order. For a finite feed, the default streaming mode reads one item ahead so it can also identify the last item and report the total size.
 
+## Upgrade Schema Registry messages
+
+Use `schemaRegistry` with a shared [`SchemaRegistrySerde`](https://github.com/Lakehouse-Typescript/schema-registry-kafka) to route Confluent-framed Avro, JSON Schema or Protobuf values. Install `schema-registry-kafka` alongside Camel for this route. For pinned versions, choose a build that supports `reader` and `encodeVersion`.
+
+Suppose the Avro subject `orders-value` added a `currency` field in version 2 with a default of `EUR`. This route reads both versions and writes version 2. The registry client uses the URL in `SCHEMA_REGISTRY_URL` or a local registry on port 8081.
+
+```ts
+import { CamelContext, endpoint } from 'camel-typescript';
+import { schemaRegistry } from 'camel-typescript/schema-registry';
+import { SchemaRegistryClient } from 'schema-registry-kafka/client';
+import { SchemaRegistrySerde } from 'schema-registry-kafka/serde';
+
+type Order = { id: string; currency: string };
+type Frame = Uint8Array | null;
+const client = new SchemaRegistryClient({
+  baseUrl: process.env.SCHEMA_REGISTRY_URL ?? 'http://127.0.0.1:8081',
+});
+const serde = new SchemaRegistrySerde(client);
+const subject = 'orders-value';
+const orders = schemaRegistry<Order>(serde, { subject, reader: { subject, version: 2 }, version: 2 });
+const upgrade = endpoint<Frame, Frame>('direct:upgrade');
+const camel = new CamelContext();
+camel
+  .from(upgrade)
+  .errorHandler({ maximumRedeliveries: 2, redeliveryDelay: 50 })
+  .unmarshal(orders)
+  .process((ex) => console.log(ex.properties.CamelSchemaRegistryId, ex.body?.currency))
+  .marshal(orders);
+
+await camel.start();
+try {
+  const old = await serde.encodeVersion(subject, 1, { id: 'A' });
+  const current = await camel.requestBody(upgrade, old);
+  console.log((await serde.decode(current))?.value); // { id: 'A', currency: 'EUR' }
+} finally {
+  await camel.stop();
+}
+```
+
+- `unmarshal` reads the writer ID from each frame. Set `reader` to resolve a fixed subject and version. Supply `validate(value)` to check the resolved value and return a typed body. A failed lookup or validation leaves the frame available for redelivery.
+- `marshal` uses `version` to write an existing schema. To register a schema as you write, use `{ subject, schema: { schemaType: 'JSON', schema: '{"type":"integer"}' } }` instead. Set `messageName` to select a fully qualified Protobuf message.
+- Exchange properties keep the incoming `CamelSchemaRegistryId`, `CamelSchemaRegistryType`, optional `CamelSchemaRegistryMessageName` and resolved `CamelSchemaRegistryReader` (`subject`, `version`, `id`) through the write.
+- A Kafka tombstone passes through as `null` and sets `CamelSchemaRegistryTombstone` to `true`. A framed JSON or Avro null sets it to `false`. On output, `null` always means a tombstone. For a schema with a top-level null value, use `validate` to map that value to a distinct application record before writing.
+
 ## Run a YAML route
 
 From the project directory, build once and try the included files.
@@ -76,6 +120,7 @@ Load a trusted YAML file with `loadYaml(source, options)` from `camel-typescript
 | Command                  | What it checks                                                                          |
 | ------------------------ | --------------------------------------------------------------------------------------- |
 | `npm test`               | Strict compilation, type contracts, routing, concurrency, HTTP, files, YAML and the CLI |
+| `npm run test:registry`  | Local HTTP registry, schema evolution and retries with the optional registry package     |
 | `npm run test:reference` | Equivalent routes on Apache Camel 4.22.3 and TypeScript, using Maven and JDK 17+        |
 | `npm run test:package`   | Fresh install from an npm archive, declarations, examples and executable                |
 | `npm run test:coverage`  | Local Node.js coverage report                                                           |

@@ -3,7 +3,11 @@
   "compilerOptions": {
     "rootDir": ".",
     "noEmit": true,
-    "paths": { "camel-typescript": ["./src/index.ts"], "camel-typescript/yaml": ["./src/yaml.ts"] }
+    "paths": {
+      "camel-typescript": ["./src/index.ts"],
+      "camel-typescript/yaml": ["./src/yaml.ts"],
+      "camel-typescript/schema-registry": ["./src/schema-registry.ts"]
+    }
   },
   "include": ["src/**/*.ts", "test/**/*.ts", "examples/**/*.ts"]
 }

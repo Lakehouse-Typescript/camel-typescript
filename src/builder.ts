@@ -51,8 +51,13 @@ export interface IdempotentOptions {
 export interface DataFormat<T, R> {
   marshal: (value: T) => Awaitable<R>;
   unmarshal: (data: R) => Awaitable<T>;
+  /** Routes use this in place of unmarshal when a format also provides message metadata. */
+  unmarshalExchange?: (exchange: Exchange<R>) => Awaitable<T>;
   contentType?: string;
 }
+// A format that handles null as well as T also works in routes carrying only T.
+type MarshalFormat<T, R> = DataFormat<T, R> | Pick<DataFormat<T, R>, 'marshal' | 'contentType'>;
+type UnmarshalFormat<T, R> = DataFormat<T, R> | Pick<DataFormat<T, R>, 'unmarshal' | 'unmarshalExchange'>;
 
 function branch<T>(configure: Configure<T>, guard: () => void): Step[] {
   const steps: Step[] = [];
@@ -373,8 +378,8 @@ export class Steps<T = unknown> {
     });
   }
   marshal(format: 'json'): Steps<string>;
-  marshal<R>(format: DataFormat<T, R>): Steps<R>;
-  marshal<R>(format: 'json' | DataFormat<T, R>): Steps<R | string> {
+  marshal<R>(format: MarshalFormat<T, R>): Steps<R>;
+  marshal<R>(format: 'json' | MarshalFormat<T, R>): Steps<R | string> {
     return this.transform(async (value, ex) => {
       if (format === 'json') {
         const encoded = JSON.stringify(value);
@@ -387,10 +392,11 @@ export class Steps<T = unknown> {
       return encoded;
     });
   }
-  unmarshal<R = unknown>(format: 'json' | DataFormat<R, T>): Steps<R> {
-    return this.transform((value) =>
-      format === 'json' ? (JSON.parse(textBody(value)) as R) : format.unmarshal(value),
-    );
+  unmarshal<R = unknown>(format: 'json' | UnmarshalFormat<R, T>): Steps<R> {
+    return this.transform((value, ex) => {
+      if (format === 'json') return JSON.parse(textBody(value)) as R;
+      return format.unmarshalExchange ? format.unmarshalExchange(ex) : format.unmarshal(value);
+    });
   }
   convertBodyTo<K extends keyof BodyTypes>(kind: K): Steps<BodyTypes[K]> {
     return this.transform<unknown>((value) => {

@@ -34,6 +34,10 @@
       "types": "./dist/yaml.d.ts",
       "default": "./dist/yaml.js"
     },
+    "./schema-registry": {
+      "types": "./dist/schema-registry.d.ts",
+      "default": "./dist/schema-registry.js"
+    },
     "./errors": {
       "types": "./dist/error-catalog.d.ts",
       "default": "./dist/error-catalog.js"
@@ -56,6 +60,7 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.test.json --noEmit",
     "test": "npm run build && npm run typecheck && node --test test/*.test.mjs",
+    "test:registry": "npm run build && node --test test/schema-registry.integration.mjs",
     "test:reference": "npm run build && node reference/compare.mjs",
     "test:package": "npm run build && node scripts/package.mjs",
     "test:coverage": "npm run build && node --experimental-test-coverage --test-coverage-include='dist/**/*.js' --test test/*.test.mjs",
@@ -67,6 +72,14 @@
   },
   "dependencies": {
     "yaml": ">=2.7"
+  },
+  "peerDependencies": {
+    "schema-registry-kafka": ">=0.2.0"
+  },
+  "peerDependenciesMeta": {
+    "schema-registry-kafka": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@types/node": ">=22.15",

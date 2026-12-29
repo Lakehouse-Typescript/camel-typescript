@@ -19,6 +19,8 @@ try {
     'dist/cli.js',
     'dist/yaml.js',
     'dist/yaml.d.ts',
+    'dist/schema-registry.js',
+    'dist/schema-registry.d.ts',
     'examples/orders.ts',
     'examples/greeting.yaml',
     'LICENSE',
@@ -48,6 +50,7 @@ try {
     '@types/node@>=22.15',
   );
   const library = join(cwd, 'node_modules', 'camel-typescript');
+  run(process.execPath, '--input-type=module', '-e', "import 'camel-typescript/schema-registry'");
   copyFileSync('test/public-api.ts', join(cwd, 'contracts.ts'));
   copyFileSync(join(library, 'examples/orders.ts'), join(cwd, 'orders.ts'));
   copyFileSync(join(library, 'examples/greeting.yaml'), join(cwd, 'example.yaml'));

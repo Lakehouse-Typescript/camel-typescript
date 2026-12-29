@@ -11,6 +11,7 @@ import {
   type Predicate,
   type Steps,
 } from 'camel-typescript';
+import { schemaRegistry, type RegistrySerde } from 'camel-typescript/schema-registry';
 import { loadYaml } from 'camel-typescript/yaml';
 
 const ctx: CamelContext = loadYaml('- from: { uri: "direct:in" }');
@@ -72,3 +73,36 @@ ctx
     // @ts-expect-error A transformation changes the input type of the next processor.
     ex.body.toFixed();
   });
+
+declare const serde: RegistrySerde;
+type Order = { id: string };
+const orders = schemaRegistry<Order>(serde, {
+  subject: 'orders-value',
+  reader: { subject: 'orders-value', version: 2 },
+  version: 2,
+});
+const orderBytes: Steps<Uint8Array | null> = ctx.from<Order>('direct:write').marshal(orders);
+orderBytes
+  .unmarshal(orders)
+  .transform((order) => order?.id)
+  .process((ex) => {
+    ex.body?.toUpperCase();
+  });
+const decoded: Steps<Order | null> = ctx.from<Buffer>('direct:buffer').unmarshal(orders);
+decoded.transform((order) => {
+  // @ts-expect-error A record may be a Kafka tombstone.
+  return order.id;
+});
+const inferred = schemaRegistry(serde, { validate: async (value) => ({ id: String(value) }) });
+ctx
+  .from<Uint8Array | null>('direct:validate')
+  .unmarshal(inferred)
+  .transform((order) => order?.id);
+// @ts-expect-error Marshal uses either an existing version or a registration request.
+schemaRegistry(serde, { subject: 'orders', version: 1, schema: { schema: '"string"' } });
+// @ts-expect-error A pinned writer requires a subject.
+schemaRegistry(serde, { version: 2 });
+// @ts-expect-error Decoding a frame requires bytes.
+ctx.from<string>('direct:bad-frame').unmarshal(orders);
+// @ts-expect-error An order ID must be a string.
+ctx.from<{ id: number }>('direct:bad-order').marshal(orders);

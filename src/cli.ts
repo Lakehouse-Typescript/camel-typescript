@@ -1,16 +1,23 @@
 #!/usr/bin/env node
+import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { loadYaml } from './yaml.js';
 import { asError, CamelError, textBody } from './exchange.js';
 import { checkNumber } from './uri.js';
 
-const usage = `Usage
+const usage = `Usage:
   camel-ts validate routes.yaml
   camel-ts request routes.yaml URI BODY [--json] [--header NAME=VALUE]
   camel-ts run routes.yaml [--host HOST] [--port PORT] [--duration MS]
 
-Use --property NAME=VALUE to supply a route property. Repeat for multiple values.`;
+Use --property NAME=VALUE to supply a route property. Repeat for multiple values.
+
+  -h, --help  Show this help
+  --version   Print the package version
+
+Example:
+  camel-ts request routes.yaml direct:start hello --json`;
 
 function assignments(items: string[] = []): Record<string, string> {
   return Object.fromEntries(
@@ -23,6 +30,11 @@ function assignments(items: string[] = []): Record<string, string> {
 }
 
 async function main() {
+  if (process.argv.length === 3 && process.argv[2] === '--version') {
+    const { version } = createRequire(import.meta.url)('../package.json') as { version: string };
+    console.log(version);
+    return;
+  }
   const { positionals, values } = parseArgs({
     allowPositionals: true,
     options: {
@@ -97,6 +109,9 @@ async function main() {
 }
 
 main().catch((error) => {
+  if (error instanceof Error && 'code' in error && error.code === 'ERR_PARSE_ARGS_UNKNOWN_OPTION') {
+    error.message = error.message.split('. To specify a positional argument')[0] + '\nRun camel-ts --help for usage.';
+  }
   console.error(asError(error).message);
   process.exitCode = 1;
 });
