@@ -56,6 +56,29 @@ west/0 late 29
 
 For a live source, `lookahead: false` lets the first item start work immediately. Use `CamelSplitIndex` to track delivery order. For a finite feed, the default streaming mode reads one item ahead so it can also identify the last item and report the total size.
 
+## Route exact integer IDs
+
+Use `jsonBigInt` on routes that exchange JSON with typed readers. It writes JavaScript `bigint` values as JSON integer literals and reads integer literals outside the safe number range as `bigint`. List object fields that should always use `bigint`, including small IDs and decimal integer strings from CSV.
+
+```ts
+import { CamelContext, jsonBigInt } from 'camel-typescript';
+
+const camel = new CamelContext();
+const trips = jsonBigInt<{ trip_id: bigint; count: number }>({ fields: ['trip_id'] });
+camel.from<string>('direct:trips').unmarshal(trips).marshal(trips);
+
+await camel.start();
+try {
+  const raw = '{"trip_id":"9007199254740993","count":2}';
+  console.log(await camel.requestBody('direct:trips', raw));
+  // {"trip_id":9007199254740993,"count":2}
+} finally {
+  await camel.stop();
+}
+```
+
+Field names apply to objects at every depth. Null stays null. Supply an integer literal or a signed decimal integer string for each selected ID. Other strings retain their text, and ordinary fractional and exponent tokens use JavaScript numbers. Use `bigint` directly for large IDs created in code.
+
 ## Upgrade Schema Registry messages
 
 Use `schemaRegistry` with a shared [`SchemaRegistrySerde`](https://github.com/Lakehouse-Typescript/schema-registry-kafka) to route Confluent-framed Avro, JSON Schema or Protobuf values. Install `schema-registry-kafka` alongside Camel for this route. For pinned versions, choose a build that supports `reader` and `encodeVersion`.

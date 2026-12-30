@@ -2,6 +2,7 @@ import {
   CamelContext,
   Exchange,
   body,
+  jsonBigInt,
   endpoint,
   header,
   simple,
@@ -106,3 +107,10 @@ schemaRegistry(serde, { version: 2 });
 ctx.from<string>('direct:bad-frame').unmarshal(orders);
 // @ts-expect-error An order ID must be a string.
 ctx.from<{ id: number }>('direct:bad-order').marshal(orders);
+
+const trips = jsonBigInt<{ trip_id: bigint }>({ fields: ['trip_id'] });
+const typedTrips: Steps<{ trip_id: bigint }> = ctx.from<Uint8Array>('direct:readTrips').unmarshal(trips);
+const outgoing: Steps<string> = typedTrips.marshal(trips);
+outgoing.unmarshal(trips).transform((row) => row.trip_id + 1n);
+// @ts-expect-error trip IDs must match the declared body type
+ctx.from<{ trip_id: number }>('direct:unsafeTrip').marshal(trips);

@@ -61,3 +61,5 @@ export {
   type ThrottleOptions,
   type LoadBalancer,
 } from './resilience.js';
+
+export { jsonBigInt, type JsonBigIntOptions } from './json.js';
