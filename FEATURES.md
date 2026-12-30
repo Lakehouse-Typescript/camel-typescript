@@ -28,7 +28,9 @@ Direct hops share the exchange and its completion callbacks. Branches copy the e
 | `convertBodyTo`                                   | Convert to `string`, `buffer`, `number` or `boolean`                |
 | `log`                                             | Format a message for the supplied `logger` or standard output       |
 
-Use [`schemaRegistry`](GUIDE.md#upgrade-schema-registry-messages) from `camel-typescript/schema-registry` to route Confluent-framed Avro, JSON Schema and Protobuf messages. A custom `DataFormat` can implement `unmarshalExchange(exchange)` to expose metadata while decoding. Routes prefer this method when present.
+Use [`schemaRegistry`](GUIDE.md#upgrade-schema-registry-messages) from `camel-typescript/schema-registry` to route Confluent-framed Avro, JSON Schema and Protobuf messages. A custom `DataFormat` can implement `unmarshalExchange(exchange)` and `marshalExchange(exchange)` for metadata-aware decoding and encoding. Routes prefer these hooks when present.
+
+Use [`messageFormat`](GUIDE.md#route-an-asyncapi-message) to transform a message payload while preserving its application headers, address and correlation fields.
 
 ## Routing patterns
 

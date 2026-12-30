@@ -110,7 +110,8 @@ async function main() {
 
 main().catch((error) => {
   if (error instanceof Error && 'code' in error && error.code === 'ERR_PARSE_ARGS_UNKNOWN_OPTION') {
-    error.message = error.message.split('. To specify a positional argument')[0] + '\nRun camel-ts --help for usage.';
+    error.message =
+      error.message.split('. To specify a positional argument')[0] + '\nRun camel-ts --help for usage.';
   }
   console.error(asError(error).message);
   process.exitCode = 1;

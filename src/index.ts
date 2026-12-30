@@ -63,3 +63,4 @@ export {
 } from './resilience.js';
 
 export { jsonBigInt, type JsonBigIntOptions } from './json.js';
+export { messageFormat, type MessageFormatOptions } from './message-format.js';

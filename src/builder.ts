@@ -50,13 +50,22 @@ export interface IdempotentOptions {
 }
 export interface DataFormat<T, R> {
   marshal: (value: T) => Awaitable<R>;
+  /** Routes prefer this hook for encoders that also use exchange metadata. */
+  marshalExchange?: (exchange: Exchange<T>) => Awaitable<R>;
   unmarshal: (data: R) => Awaitable<T>;
   /** Routes use this in place of unmarshal when a format also provides message metadata. */
   unmarshalExchange?: (exchange: Exchange<R>) => Awaitable<T>;
   contentType?: string;
 }
 // A format that handles null as well as T also works in routes carrying only T.
-type MarshalFormat<T, R> = DataFormat<T, R> | Pick<DataFormat<T, R>, 'marshal' | 'contentType'>;
+type ExchangeEncoder<T, R> = {
+  marshalExchange: (exchange: Exchange<T>) => Awaitable<R>;
+  contentType?: string;
+};
+type MarshalFormat<T, R> =
+  | ExchangeEncoder<T, R>
+  | DataFormat<T, R>
+  | Pick<DataFormat<T, R>, 'marshal' | 'contentType' | 'marshalExchange'>;
 type UnmarshalFormat<T, R> = DataFormat<T, R> | Pick<DataFormat<T, R>, 'unmarshal' | 'unmarshalExchange'>;
 
 function branch<T>(configure: Configure<T>, guard: () => void): Step[] {
@@ -378,6 +387,7 @@ export class Steps<T = unknown> {
     });
   }
   marshal(format: 'json'): Steps<string>;
+  marshal<R>(format: ExchangeEncoder<T, R>): Steps<R>;
   marshal<R>(format: MarshalFormat<T, R>): Steps<R>;
   marshal<R>(format: 'json' | MarshalFormat<T, R>): Steps<R | string> {
     return this.transform(async (value, ex) => {
@@ -387,7 +397,14 @@ export class Steps<T = unknown> {
         ex.setHeader('Content-Type', 'application/json');
         return encoded;
       }
-      const encoded = await format.marshal(value);
+      let encoded: R;
+      if (format.marshalExchange) {
+        encoded = await format.marshalExchange(ex);
+      } else if ('marshal' in format) {
+        encoded = await format.marshal(value);
+      } else {
+        throw new CamelError('Expected a message encoder');
+      }
       if (format.contentType) ex.setHeader('Content-Type', format.contentType);
       return encoded;
     });

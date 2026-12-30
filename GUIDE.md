@@ -79,6 +79,35 @@ try {
 
 Field names apply to objects at every depth. Null stays null. Supply an integer literal or a signed decimal integer string for each selected ID. Other strings retain their text, and ordinary fractional and exponent tokens use JavaScript numbers. Use `bigint` directly for large IDs created in code.
 
+## Route an AsyncAPI message
+
+Use `messageFormat` to work on a payload and keep its address, application headers, correlation ID and channel parameters on the exchange. The example uses the [generated orders module](https://github.com/Lakehouse-Typescript/asyncapi-typescript/blob/main/GUIDE.md#cloudevents-and-brokers) and [CloudEvents bindings](https://github.com/Lakehouse-Typescript/cloudevents-typescript/blob/main/GUIDE.md#route-a-structured-envelope).
+
+```ts
+import { headers } from '@nats-io/transport-node';
+import { CamelContext, messageFormat } from 'camel-typescript';
+import { kafkaBinding, natsBinding, type NatsDelivery } from 'cloudevents-typescript';
+import { bind } from './orders.mjs';
+
+const camel = new CamelContext();
+const nats = bind(natsBinding({ headers }));
+const kafka = bind(kafkaBinding({ key: (event) => event.id }));
+const orders = messageFormat({
+  receive: (packet: NatsDelivery) => nats.receive('readOrder', packet),
+  send: (message) => kafka.send('publishOrder', message),
+});
+camel
+  .from<NatsDelivery>('direct:orders')
+  .unmarshal(orders)
+  .transform((event) => ({
+    ...event,
+    data: { ...event.data, totalCents: event.data.totalCents + 1 },
+  }))
+  .marshal(orders);
+```
+
+Start Camel and pass a NATS delivery to `camel.requestBody('direct:orders', packet)` to get a Kafka producer record. The two operations validate the incoming and outgoing envelopes. `exchange.properties.CamelMessage` holds all decoded fields except `payload`. This preserves case-sensitive application headers independently of Camel's routing headers. A copied exchange carries the same metadata, and each encoding uses its current body.
+
 ## Upgrade Schema Registry messages
 
 Use `schemaRegistry` with a shared [`SchemaRegistrySerde`](https://github.com/Lakehouse-Typescript/schema-registry-kafka) to route Confluent-framed Avro, JSON Schema or Protobuf values. Install `schema-registry-kafka` alongside Camel for this route. For pinned versions, choose a build that supports `reader` and `encodeVersion`.

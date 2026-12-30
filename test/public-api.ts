@@ -3,6 +3,7 @@ import {
   Exchange,
   body,
   jsonBigInt,
+  messageFormat,
   endpoint,
   header,
   simple,
@@ -114,3 +115,28 @@ const outgoing: Steps<string> = typedTrips.marshal(trips);
 outgoing.unmarshal(trips).transform((row) => row.trip_id + 1n);
 // @ts-expect-error trip IDs must match the declared body type
 ctx.from<{ trip_id: number }>('direct:unsafeTrip').marshal(trips);
+
+const delivery = messageFormat({
+  receive: (wire: { topic: string; value: bigint }) => ({
+    address: wire.topic,
+    payload: { id: wire.value },
+    correlationId: 'trace',
+  }),
+  send: ({ address, payload, correlationId }) => ({
+    subject: address,
+    data: payload.id.toString(),
+    correlationId,
+  }),
+});
+const forwarded: Steps<{ subject: string; data: string; correlationId: string }> = ctx
+  .from<{ topic: string; value: bigint }>('direct:envelopes')
+  .unmarshal(delivery)
+  .transform((order) => ({ id: order.id + 1n }))
+  .marshal(delivery);
+forwarded.process((ex) => {
+  ex.body.data.toUpperCase();
+});
+// @ts-expect-error the wire input requires a topic and value
+ctx.from<Uint8Array>('direct:wrong-record').unmarshal(delivery);
+// @ts-expect-error the transformed payload must keep the declared shape
+ctx.from<{ id: number }>('direct:wrong-payload').marshal(delivery);
