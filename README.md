@@ -2,7 +2,7 @@
 
 Connect files, HTTP services and in-process queues with routes that run in Node.js. Write a typed route in TypeScript or run a YAML route with `camel-ts`. This independent implementation follows the [Apache Camel routing model](https://camel.apache.org/manual/architecture.html).
 
-Node.js 22.15+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/camel-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/camel-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE) · [Notice](NOTICE)
+Node.js 22.15+ · [Quick start](#quick-start) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/camel-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/camel-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE) · [Notice](NOTICE)
 
 ## Quick start
 
@@ -95,5 +95,11 @@ try {
 Redelivery reruns the step that raised the exception. The dead-letter route can read `exchange.properties.CamelExceptionCaught`. The default idempotent repository reserves keys as messages enter the step and confirms them on successful completion. Supply an `IdempotentRepository` to share reservations across processes.
 
 </details>
+
+## Command line
+
+After `npm run build`, use `node dist/cli.js --help` for options or `node dist/cli.js --version` to check the version. The installed command is `camel-ts`.
+
+Try `node dist/cli.js request examples/greeting.yaml direct:greet Ada --header language=es`. The route selects `Hola, Ada!`. Leave off the header to compare the default branch.
 
 [Messaging guide](GUIDE.md) · [Schema Registry](GUIDE.md#upgrade-schema-registry-messages) · [YAML greeting](examples/greeting.yaml) · [HTTP route](examples/http.yaml) · [Development](GUIDE.md#development)
