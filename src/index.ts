@@ -30,6 +30,9 @@ export {
   type Configure,
   type DataFormat,
   type IdempotentOptions,
+  type ExchangeEncoder,
+  type MarshalFormat,
+  type UnmarshalFormat,
 } from './builder.js';
 export {
   body,

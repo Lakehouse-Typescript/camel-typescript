@@ -2,7 +2,7 @@
 
 Connect files, HTTP services and in-process queues with routes that run in Node.js. Write a typed route in TypeScript or run a YAML route with `camel-ts`. This independent implementation follows the [Apache Camel routing model](https://camel.apache.org/manual/architecture.html).
 
-Node.js 22.15+ · [Quick start](#quick-start) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/camel-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/camel-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE) · [Notice](NOTICE)
+Node.js 22.15+ · [Quick start](#quick-start) · [Install from source](#install-from-source) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/camel-typescript/blob/main/FEATURES.md) · [Guide](https://github.com/Lakehouse-Typescript/camel-typescript/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE) · [Notice](NOTICE)
 
 ## Quick start
 
@@ -103,3 +103,15 @@ After `npm run build`, use `node dist/cli.js --help` for options or `node dist/c
 Try `node dist/cli.js request examples/greeting.yaml direct:greet Ada --header language=es`. The route selects `Hola, Ada!`. Leave off the header to compare the default branch.
 
 [Messaging guide](GUIDE.md) · [Schema Registry](GUIDE.md#upgrade-schema-registry-messages) · [YAML greeting](examples/greeting.yaml) · [HTTP route](examples/http.yaml) · [Development](GUIDE.md#development)
+
+## Install from source
+
+From the repository root, install this checkout in a temporary project. The last command prints the version of the installed `camel-ts` CLI.
+
+```sh
+npm install
+app=$(mktemp -d)
+npm pack --silent --pack-destination "$app"
+npm --prefix "$app" install "$app"/*.tgz
+"$app/node_modules/.bin/camel-ts" --version
+```

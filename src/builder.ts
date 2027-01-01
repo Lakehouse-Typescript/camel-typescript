@@ -58,15 +58,15 @@ export interface DataFormat<T, R> {
   contentType?: string;
 }
 // A format that handles null as well as T also works in routes carrying only T.
-type ExchangeEncoder<T, R> = {
+export type ExchangeEncoder<T, R> = {
   marshalExchange: (exchange: Exchange<T>) => Awaitable<R>;
   contentType?: string;
 };
-type MarshalFormat<T, R> =
+export type MarshalFormat<T, R> =
   | ExchangeEncoder<T, R>
   | DataFormat<T, R>
   | Pick<DataFormat<T, R>, 'marshal' | 'contentType' | 'marshalExchange'>;
-type UnmarshalFormat<T, R> = DataFormat<T, R> | Pick<DataFormat<T, R>, 'unmarshal' | 'unmarshalExchange'>;
+export type UnmarshalFormat<T, R> = DataFormat<T, R> | Pick<DataFormat<T, R>, 'unmarshal' | 'unmarshalExchange'>;
 
 function branch<T>(configure: Configure<T>, guard: () => void): Step[] {
   const steps: Step[] = [];
