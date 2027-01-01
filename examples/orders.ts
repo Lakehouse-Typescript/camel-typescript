@@ -1,3 +1,5 @@
+// Run `npm run demo` from the repository root.
+
 import { CamelContext, deadLetterChannel, endpoint, header, type Exchange } from 'camel-typescript';
 
 interface Order {

@@ -1,5 +1,9 @@
 # Camel TypeScript features
 
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [CLI](README.md#command-line) · [Guide](GUIDE.md)
+
+[Context and lifecycle](#context-and-lifecycle) · [Messages](#messages) · [Routing patterns](#routing-patterns) · [Components](#components) · [Error handling](#error-handling) · [Expressions and YAML](#expressions-and-yaml) · [Reference checks](#reference-checks)
+
 This guide describes the implemented API and the settings that affect delivery. The [quick start](README.md#quick-start) includes a complete typed route.
 
 ## Context and lifecycle

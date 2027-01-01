@@ -14,7 +14,7 @@ const usage = `Usage:
 Use --property NAME=VALUE to supply a route property. Repeat for multiple values.
 
   -h, --help  Show this help
-  --version   Print the package version
+  --version   Print the installed version
 
 Example:
   camel-ts request routes.yaml direct:start hello --json`;

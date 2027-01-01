@@ -1,6 +1,8 @@
 # Camel messaging, queue and YAML guide
 
-[Quick start](README.md) · [Queues](#bound-a-work-queue) · [Beam windows](#route-event-time-updates-from-beam) · [Schema Registry](#upgrade-schema-registry-messages) · [YAML routes](#run-a-yaml-route) · [Development](#development)
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [CLI](README.md#command-line) · [Features](FEATURES.md)
+
+[Queues](#bound-a-work-queue) · [Beam windows](#route-event-time-updates-from-beam) · [Schema Registry](#upgrade-schema-registry-messages) · [YAML routes](#run-a-yaml-route) · [Development](#development)
 
 ## Send a message
 
