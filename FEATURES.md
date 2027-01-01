@@ -5,7 +5,7 @@ This guide describes the implemented API and the settings that affect delivery. 
 ## Context and lifecycle
 
 - Define routes with `from(source)`. Set a unique `routeId`, `errorHandler`, `onException` and `onCompletion` before adding processors. The context assigns sequential IDs to unnamed routes.
-- Call `validate()` to check route IDs, consumers, static destinations and endpoint settings. Call `start()` to register consumers, start polling and bind the HTTP listener. Startup rolls back acquired resources on failure.
+- Call `validate()` to check route IDs, consumers, static destinations and endpoint settings. Call `start()` to register consumers, start polling and bind the HTTP listener. Startup releases resources automatically if initialization stops early.
 - `routes` returns snapshots containing the route ID, source URI, step names and counts for received, in-flight, completed, failed, redelivered and handled exchanges.
 - `awaitIdle()` waits for current work, including queue deliveries and wire taps. Timers, future polls and groups awaiting completion remain scheduled. `stop()` closes the sources, drains deliveries and releases resources. The context supports restart and async disposal.
 - Use `new CamelContext({ properties: { source: 'orders' } })` with `direct:{{source}}` or `direct:{{source:default}}`. Endpoint properties are resolved before URI parsing.
@@ -94,7 +94,7 @@ Use integer milliseconds or time suffixes such as `250ms`, `2s`, `1m` and `1h` f
 
 | URI                                     | Direction   | Settings and defaults                                                                                                                                            |
 | --------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `direct:name`                           | Both        | One active consumer per name. Calls run inline. `failIfNoConsumers=false` makes a missing destination optional                                                   |
+| `direct:name`                           | Both        | One active consumer per name. Calls run inline. `failIfNoConsumers=false` makes the destination optional                                                   |
 | `seda:name`                             | Both        | FIFO in memory, one worker and 1,000 waiting slots. Set `concurrentConsumers` and `size` on the consumer                                                         |
 | `timer:name`                            | Source      | `delay=1000`, `period=1000`, `repeatCount=0` for continuous firing. `delay=-1` starts immediately. `includeMetadata` controls timer properties                   |
 | `file:directory`                        | Both        | Poll regular files or produce files. See below                                                                                                                   |
