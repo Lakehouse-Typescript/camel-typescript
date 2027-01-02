@@ -33,13 +33,10 @@ import {
   type HttpOptions,
 } from './components/http.js';
 import { consumerOptions, producerOptions, SedaQueue } from './components/seda.js';
-import { startTimer, timerOptions, type Consume, type Failure, type Stop } from './components/sources.js';
+import { startTimer, timerOptions, type Failure, type Stop } from './components/sources.js';
+import { type Component, builtins } from './component-registry.js';
+export type { Component } from './component-registry.js';
 
-export interface Component {
-  validate?: (uri: EndpointUri, role: 'producer' | 'consumer') => void;
-  produce?: (uri: EndpointUri, exchange: Exchange) => Awaitable<void>;
-  start?: (uri: EndpointUri, consume: Consume, report: Failure) => Awaitable<Stop>;
-}
 export interface ContextOptions {
   properties?: Properties;
   errorHandler?: ErrorPolicy;
@@ -58,19 +55,6 @@ export interface RouteInfo {
 }
 type Producer = (ex: Exchange, unit: UnitOfWork, depth: number) => Awaitable<void>;
 type Bean = (body: unknown, exchange: Exchange) => Awaitable<unknown>;
-const builtins = new Set([
-  'direct',
-  'seda',
-  'file',
-  'timer',
-  'platform-http',
-  'http',
-  'https',
-  'mock',
-  'log',
-  'bean',
-]);
-
 export abstract class ProducerTemplate {
   abstract send(target: Destination, exchange: Exchange): Promise<void>;
 

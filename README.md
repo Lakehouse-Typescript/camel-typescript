@@ -1,4 +1,4 @@
-# Camel TypeScript
+# Camel TypeScript - Route messages between APIs, files and queues
 
 Connect files, HTTP services and in-process queues with routes that run in Node.js. Write a typed route in TypeScript or run a YAML route with `camel-ts`. This independent implementation follows the [Apache Camel routing model](https://camel.apache.org/manual/architecture.html).
 
